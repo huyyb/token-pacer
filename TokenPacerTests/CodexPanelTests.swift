@@ -46,6 +46,12 @@ private let now = Date()
     let signIn = CodexUsagePanel { unauthenticated }
     await #expect(throws: PanelError.notSignedIn) { try await signIn.fetch(now: now) }
 
+    // A revoked login comes back as a fetch failure; it is a sign-in, not offline.
+    let revoked = CodexUsagePanel {
+        #"{"error":{"code":-32603,"message":"failed to fetch codex rate limits: GET https://chatgpt.com/backend-api/wham/usage failed: 401 Unauthorized; content-type=text/plain; body={\n  \"error\": {\n    \"code\": \"token_revoked\"\n  }\n}"},"id":2}"#
+    }
+    await #expect(throws: PanelError.notSignedIn) { try await revoked.fetch(now: now) }
+
     let garbage = CodexUsagePanel { #"{"id":2,"result":{"ordinaryUsageAllowed":true}}"# }
     await #expect(throws: PanelError.unreadable) { try await garbage.fetch(now: now) }
 

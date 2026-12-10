@@ -265,6 +265,10 @@ enum PanelText {
             // And how `copilot --headless --stdio` says it: `Not
             // authenticated. Please authenticate first.`
             #"Not\s*authenticated"#,
+            // A login the server revoked: `codex app-server` wraps the 401 in
+            // `failed to fetch codex rate limits`, which would otherwise read
+            // as offline.
+            #"401\s*Unauthorized"#, #"token_revoked"#,
         ] where text.range(of: pattern, options: .regularExpression) != nil {
             return true
         }
