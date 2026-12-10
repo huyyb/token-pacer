@@ -174,9 +174,13 @@ struct PillRootView: View {
 
     /// Any tracked provider that cannot be read, the pinned one first. A job
     /// count beside Claude said nothing while Codex's row was failing under it.
+    /// A provider hidden from the card is one the user chose not to watch, so
+    /// its failure stays in Preferences and off the pill.
     private var trouble: String? {
         store.errors[store.activeSource]
-            ?? SourceID.allCases.lazy.filter(preferences.tracks).compactMap { store.errors[$0] }.first
+            ?? SourceID.allCases.lazy
+                .filter { preferences.tracks($0) && preferences.showsOnCard($0) }
+                .compactMap { store.errors[$0] }.first
     }
 
     /// The pill itself, lifted out of `body`: with every input the shell now
